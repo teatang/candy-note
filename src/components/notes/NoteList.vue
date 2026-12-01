@@ -210,8 +210,40 @@ async function onDrop(e: DragEvent, target: Note) {
 
     <!-- 笔记卡片滚动区 -->
     <div class="flex-1 overflow-y-auto p-2 space-y-3">
+      <!-- 数据加载中卡片骨架动画 -->
       <div
-        v-if="noteStore.filteredNotes.length === 0"
+        v-if="noteStore.loading && noteStore.filteredNotes.length === 0"
+        data-testid="note-list-loading-skeleton"
+        class="space-y-2"
+      >
+        <div
+          v-for="i in 5"
+          :key="i"
+          class="rounded-xl border border-slate-100 bg-white/80 p-3 dark:border-slate-800/80 dark:bg-slate-900/70"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div
+              class="candy-skeleton h-4 rounded-md"
+              :style="{ width: `${48 + ((i * 19) % 38)}%` }"
+            />
+            <div class="candy-skeleton h-4 w-8 rounded" />
+          </div>
+          <div class="mt-2.5 space-y-1.5">
+            <div class="candy-skeleton h-3 w-full rounded" />
+            <div
+              class="candy-skeleton h-3 rounded"
+              :style="{ width: `${60 + ((i * 13) % 30)}%` }"
+            />
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <div class="candy-skeleton h-3.5 w-10 rounded" />
+            <div class="candy-skeleton h-3 w-14 rounded" />
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-else-if="noteStore.filteredNotes.length === 0"
         class="flex flex-col items-center justify-center px-4 py-12 text-center text-xs text-slate-400"
       >
         <el-icon :size="28" class="mb-2 opacity-60"><Document /></el-icon>

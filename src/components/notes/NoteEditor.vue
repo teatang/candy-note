@@ -855,9 +855,61 @@ function handleKeydown(e: KeyboardEvent) {
           ]
     "
   >
+    <!-- 数据拉取中骨架与加载动画（防止刷新时闪烁空状态） -->
+    <div
+      v-if="noteStore.loading && !noteStore.activeNote"
+      data-testid="note-editor-loading"
+      class="relative flex flex-1 flex-col overflow-hidden"
+    >
+      <!-- 顶部模拟工具栏骨架 -->
+      <div class="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="candy-skeleton h-7 w-24 rounded-lg" />
+          <div class="candy-skeleton h-7 w-28 rounded-lg" />
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="candy-skeleton h-7 w-14 rounded-lg" />
+          <div class="candy-skeleton h-7 w-16 rounded-lg" />
+        </div>
+      </div>
+
+      <!-- 模拟标题与正文骨架 -->
+      <div class="border-b border-slate-100 px-6 py-4 dark:border-slate-800/80">
+        <div class="candy-skeleton h-7 w-2/5 rounded-lg" />
+      </div>
+      <div class="flex-1 space-y-4 p-6">
+        <div class="candy-skeleton h-4 w-5/6 rounded" />
+        <div class="candy-skeleton h-4 w-4/6 rounded" />
+        <div class="candy-skeleton h-4 w-3/4 rounded" />
+        <div class="candy-skeleton h-28 w-full rounded-xl" />
+        <div class="candy-skeleton h-4 w-2/3 rounded" />
+        <div class="candy-skeleton h-4 w-1/2 rounded" />
+      </div>
+
+      <!-- 居中柔和毛玻璃加载状态卡 -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div
+          class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/85 px-6 py-5 shadow-lg shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 dark:shadow-black/40"
+        >
+          <div class="relative flex h-11 w-11 items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-2 border-rose-500/20 border-t-rose-500 animate-spin" />
+            <el-icon :size="18" class="text-rose-500 animate-pulse"><Document /></el-icon>
+          </div>
+          <div class="text-center">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              {{ t('notes.loadingWorkspace') }}
+            </p>
+            <p class="mt-1 text-xs text-slate-400">
+              {{ t('notes.loadingTip') }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 未选中笔记空状态 -->
     <div
-      v-if="!noteStore.activeNote"
+      v-else-if="!noteStore.activeNote"
       class="flex flex-1 flex-col items-center justify-center p-8 text-center"
     >
       <div

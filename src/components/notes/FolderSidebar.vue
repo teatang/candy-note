@@ -269,8 +269,26 @@ async function handleFolderDrop(e: DragEvent, targetId: string | 'uncategorized'
 
       <div class="my-2 border-t border-slate-200/70 dark:border-slate-800" />
 
-      <!-- 用户自定义文件夹树（支持拖动排序与拖入笔记） -->
-      <div v-if="noteStore.orderedFolders.length === 0" class="px-3 py-4 text-xs text-slate-400">
+      <!-- 用户自定义文件夹树（加载骨架屏 / 空状态 / 拖动排序列表） -->
+      <div
+        v-if="noteStore.loading && noteStore.orderedFolders.length === 0"
+        data-testid="folder-loading-skeleton"
+        class="space-y-2 px-1.5 py-2"
+      >
+        <div
+          v-for="i in 5"
+          :key="i"
+          class="flex items-center gap-2.5 rounded-xl px-2 py-1.5"
+        >
+          <div class="candy-skeleton h-4 w-4 shrink-0 rounded" />
+          <div
+            class="candy-skeleton h-3.5 rounded-md"
+            :style="{ width: `${55 + ((i * 17) % 35)}%`, animationDelay: `${i * 90}ms` }"
+          />
+        </div>
+      </div>
+
+      <div v-else-if="noteStore.orderedFolders.length === 0" class="px-3 py-4 text-xs text-slate-400">
         {{ t('folders.empty') }}
       </div>
 

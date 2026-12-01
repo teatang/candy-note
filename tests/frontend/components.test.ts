@@ -9,18 +9,21 @@ import { filesApi } from '@/api/files'
 import { foldersApi } from '@/api/folders'
 import { notesApi, publicShareApi } from '@/api/notes'
 import { ApiRequestError } from '@/api/client'
+import App from '@/App.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import FolderSidebar from '@/components/notes/FolderSidebar.vue'
 import NoteEditor from '@/components/notes/NoteEditor.vue'
 import NoteList from '@/components/notes/NoteList.vue'
 import NoteShareDialog from '@/components/notes/NoteShareDialog.vue'
 import { i18n } from '@/i18n'
+import { useAdminStore } from '@/stores/admin'
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
 import { useNoteStore } from '@/stores/note'
 import AdminView from '@/views/AdminView.vue'
 import LoginView from '@/views/LoginView.vue'
 import ShareView from '@/views/ShareView.vue'
+import WorkspaceView from '@/views/WorkspaceView.vue'
 
 /**
  * 核心 UI 组件集成测试
@@ -2183,6 +2186,193 @@ describe('Core Vue Components', () => {
     expect(wrapper.find('[data-testid="share-password-box"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('URL免密直达笔记')
     expect(wrapper.text()).toContain('直接展现无需输入')
+    wrapper.unmount()
+  })
+
+  it('App 与 WorkspaceView 在刷新拉取数据较慢时应展示加载动画与骨架屏，并在完成后平滑切换', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const authStore = useAuthStore()
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', name: 'workspace', component: { template: '<div>ok</div>' } }]
+    })
+    await router.push('/')
+    await router.isReady()
+
+    // 1. 认证初始化尚未完成时，App 应展示全屏品牌加载动画
+    authStore.initialized = false
+    const appWrapper = mount(App, {
+      global: { plugins: [pinia, router, i18n, ElementPlus] }
+    })
+    await flushPromises()
+    expect(appWrapper.find('[data-testid="app-init-loading"]').exists()).toBe(true)
+
+    authStore.initialized = true
+    await flushPromises()
+    expect(appWrapper.find('[data-testid="app-init-loading"]').exists()).toBe(false)
+    appWrapper.unmount()
+
+    // 2. 工作区数据请求延迟返回时，应展示顶部流光进度条及三栏骨架屏而非空状态文案
+    let resolveFolders!: (value: { folders: any[] }) => void
+    let resolveNotes!: (value: { notes: any[] }) => void
+
+    vi.spyOn(foldersApi, 'list').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFolders = resolve
+        })
+    )
+    vi.spyOn(notesApi, 'list').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveNotes = resolve
+        })
+    )
+    vi.spyOn(filesApi, 'listByNote').mockResolvedValue({ attachments: [] })
+
+    const wsPinia = createPinia()
+    setActivePinia(wsPinia)
+    const wsAuth = useAuthStore()
+    wsAuth.user = {
+      id: 'u-1',
+      username: 'alice',
+      email: 'alice@example.com',
+      role: 'user',
+      status: 'active',
+      mustChangePassword: false,
+      createdAt: 1,
+      updatedAt: 1,
+      lastLoginAt: 1
+    }
+    wsAuth.initialized = true
+
+    const wsRouter = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', name: 'workspace', component: WorkspaceView }]
+    })
+    await wsRouter.push('/')
+    await wsRouter.isReady()
+
+    const wsWrapper = mount(WorkspaceView, {
+      global: { plugins: [wsPinia, wsRouter, i18n, ElementPlus] }
+    })
+    await flushPromises()
+
+    expect(wsWrapper.find('[data-testid="workspace-loading-bar"]').exists()).toBe(true)
+    expect(wsWrapper.find('[data-testid="folder-loading-skeleton"]').exists()).toBe(true)
+    expect(wsWrapper.find('[data-testid="note-list-loading-skeleton"]').exists()).toBe(true)
+    expect(wsWrapper.find('[data-testid="note-editor-loading"]').exists()).toBe(true)
+    expect(wsWrapper.text()).not.toContain('选择或创建一篇笔记开始记录')
+
+    resolveFolders({
+      folders: [
+        {
+          id: 'f-load-1',
+          userId: 'u-1',
+          name: '工作笔记',
+          parentId: null,
+          sortOrder: 0,
+          createdAt: 1,
+          updatedAt: 1
+        }
+      ]
+    })
+    resolveNotes({
+      notes: [
+        {
+          id: 'n-load-1',
+          userId: 'u-1',
+          folderId: 'f-load-1',
+          title: '加载完成的笔记',
+          content: '# 内容已就绪',
+          format: 'markdown',
+          isPinned: false,
+          pinnedAt: null,
+          sortOrder: 0,
+          createdAt: 10,
+          updatedAt: 10
+        }
+      ]
+    })
+    await flushPromises()
+
+    expect(wsWrapper.find('[data-testid="workspace-loading-bar"]').exists()).toBe(false)
+    expect(wsWrapper.find('[data-testid="folder-loading-skeleton"]').exists()).toBe(false)
+    expect(wsWrapper.find('[data-testid="note-list-loading-skeleton"]').exists()).toBe(false)
+    expect(wsWrapper.find('[data-testid="note-editor-loading"]').exists()).toBe(false)
+    expect(wsWrapper.text()).toContain('工作笔记')
+    expect(wsWrapper.text()).toContain('加载完成的笔记')
+    wsWrapper.unmount()
+  })
+
+  it('AdminView 在拉取统计与用户列表期间应展示顶部进度条与指标骨架卡片', async () => {
+    let resolveStats!: (value: any) => void
+    let resolveUsers!: (value: any) => void
+
+    vi.spyOn(adminApi, 'getStats').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveStats = resolve
+        })
+    )
+    vi.spyOn(adminApi, 'listUsers').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveUsers = resolve
+        })
+    )
+
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const authStore = useAuthStore()
+    authStore.user = {
+      id: 'admin-1',
+      username: 'admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      status: 'active',
+      mustChangePassword: false,
+      createdAt: 1,
+      updatedAt: 1,
+      lastLoginAt: 1
+    }
+    authStore.initialized = true
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'workspace', component: { template: '<div />' } },
+        { path: '/admin', name: 'admin', component: AdminView }
+      ]
+    })
+    await router.push('/admin')
+    await router.isReady()
+
+    const wrapper = mount(AdminView, {
+      global: { plugins: [pinia, router, i18n, ElementPlus] }
+    })
+    await flushPromises()
+
+    const adminStore = useAdminStore()
+    expect(adminStore.loading).toBe(true)
+    expect(wrapper.find('[data-testid="admin-loading-bar"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="admin-stats-skeleton"]').exists()).toBe(true)
+
+    resolveStats({
+      users: { total: 2, active: 2, disabled: 0 },
+      notes: { total: 5, markdown: 4, plain: 1, pinned: 1 },
+      folders: { total: 3 },
+      versions: { totalLast7Days: 6 },
+      attachments: { totalCount: 1, totalSizeBytes: 1024 }
+    })
+    resolveUsers({ users: [] })
+    await flushPromises()
+
+    expect(adminStore.loading).toBe(false)
+    expect(wrapper.find('[data-testid="admin-loading-bar"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="admin-stats-skeleton"]').exists()).toBe(false)
     wrapper.unmount()
   })
 })

@@ -53,6 +53,16 @@ onBeforeUnmount(() => {
   <div class="flex h-dvh flex-col overflow-hidden bg-slate-50 dark:bg-slate-950">
     <AppHeader />
 
+    <!-- 工作区拉取数据时顶部流光进度条 -->
+    <div
+      v-if="noteStore.loading"
+      data-testid="workspace-loading-bar"
+      class="candy-progress-track shrink-0"
+      aria-hidden="true"
+    >
+      <div class="candy-progress-bar" />
+    </div>
+
     <!-- 登录成功后可选择开启 30 天长时间自动登录提示条 -->
     <div
       v-if="authStore.showAutoLoginBanner && !authStore.isAutoLoginEnabled"

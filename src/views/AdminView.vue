@@ -75,6 +75,16 @@ onMounted(() => {
   <div class="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
     <AppHeader />
 
+    <!-- 管理后台数据刷新顶部流光进度条 -->
+    <div
+      v-if="adminStore.loading"
+      data-testid="admin-loading-bar"
+      class="candy-progress-track shrink-0"
+      aria-hidden="true"
+    >
+      <div class="candy-progress-bar" />
+    </div>
+
     <div class="mx-auto w-full max-w-6xl flex-1 space-y-5 px-3 py-4 sm:space-y-6 sm:px-6 sm:py-6">
       <!-- 初始化默认密码安全提示 -->
       <div
@@ -107,8 +117,26 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- 核心统计指标概览 -->
+      <!-- 核心统计指标概览（加载时展示骨架卡片防止跳动） -->
       <StatsOverview v-if="adminStore.stats" :stats="adminStore.stats" />
+      <div
+        v-else-if="adminStore.loading"
+        data-testid="admin-stats-skeleton"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <div
+          v-for="i in 4"
+          :key="i"
+          class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+        >
+          <div class="flex items-center justify-between">
+            <div class="candy-skeleton h-3.5 w-20 rounded" />
+            <div class="candy-skeleton h-8 w-8 rounded-xl" />
+          </div>
+          <div class="candy-skeleton mt-3 h-7 w-16 rounded-md" />
+          <div class="candy-skeleton mt-2 h-3 w-32 rounded" />
+        </div>
+      </div>
 
       <!-- 用户管理与资源统计页签 -->
       <div
