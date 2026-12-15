@@ -178,6 +178,18 @@ export default {
       table: '表格',
       link: '链接',
       image: '上传图片'
+    },
+    codeBlock: {
+      plainText: '纯文本',
+      collapse: '折叠代码',
+      expand: '展开代码',
+      copy: '复制',
+      copied: '已复制',
+      copyFailed: '复制失败',
+      fullscreen: '全屏',
+      exitFullscreen: '退出全屏',
+      languageLabel: '代码语言',
+      collapsedLines: '已折叠（{count} 行）'
     }
   },
   versions: {

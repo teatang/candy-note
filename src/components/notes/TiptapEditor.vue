@@ -6,7 +6,30 @@ import StarterKit from '@tiptap/starter-kit'
 import { Editor, EditorContent, VueNodeViewRenderer, mergeAttributes } from '@tiptap/vue-3'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import TiptapCodeBlock from './TiptapCodeBlock.vue'
 import TiptapResizableImage from './TiptapResizableImage.vue'
+
+/**
+ * 基于 StarterKit 内置 CodeBlock 扩展增强代码块视图：
+ * 保留全部快捷键、Markdown 输入规则与 HTML 解析/序列化能力，并挂载自定义顶部工具栏节点视图
+ */
+const starterKitExtensions =
+  (StarterKit.config.addExtensions?.call({ options: { codeBlock: {} } } as any) as any[]) || []
+const BaseCodeBlock = starterKitExtensions.find((ext) => ext?.name === 'codeBlock')
+
+const CustomCodeBlock = BaseCodeBlock
+  ? BaseCodeBlock.extend({
+      addNodeView() {
+        return VueNodeViewRenderer(TiptapCodeBlock, {
+          contentDOMElementTag: 'code',
+          stopEvent: ({ event }: { event: Event }) => {
+            const target = event.target as HTMLElement | null
+            return Boolean(target?.closest?.('.candy-code-block-toolbar'))
+          }
+        })
+      }
+    })
+  : null
 
 /**
  * 自定义可调整尺寸与对齐的 Tiptap 图片扩展
@@ -153,8 +176,10 @@ onMounted(() => {
         heading: {
           levels: [1, 2, 3]
         },
-        link: false
+        link: false,
+        codeBlock: CustomCodeBlock ? false : undefined
       }),
+      ...(CustomCodeBlock ? [CustomCodeBlock] : []),
       ResizableImage.configure({
         inline: false,
         allowBase64: true,

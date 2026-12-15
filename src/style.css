@@ -262,3 +262,194 @@ html.dark .candy-progress-track {
 .candy-fade-leave-to {
   opacity: 0;
 }
+
+/* 代码块顶部工具栏、折叠、语言标签、一键复制与全屏展示样式（兼容日夜模式、Markdown 预览、Tiptap 富文本及公开分享页） */
+.candy-code-block {
+  margin: 0.85rem 0;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+html.dark .candy-code-block {
+  border-color: #1e293b;
+  background: #0f172a;
+}
+
+.candy-code-block-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  user-select: none;
+}
+
+html.dark .candy-code-block-toolbar {
+  background: #1e293b;
+  border-bottom-color: #334155;
+  color: #cbd5e1;
+}
+
+.candy-code-block.is-collapsed .candy-code-block-toolbar {
+  border-bottom-color: transparent;
+}
+
+.candy-code-block.is-collapsed pre {
+  display: none;
+}
+
+.candy-code-block pre {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.candy-code-block.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+html.dark .candy-code-block.is-fullscreen {
+  background: #0f172a;
+}
+
+.candy-code-block.is-fullscreen .candy-code-block-toolbar {
+  padding: 0.65rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.candy-code-block.is-fullscreen pre {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.25rem 1.5rem;
+  font-size: 0.95rem;
+}
+
+.candy-code-block-toolbar-left,
+.candy-code-block-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.candy-code-block-lang-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.candy-code-block-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.14);
+  white-space: nowrap;
+}
+
+html.dark .candy-code-block-lang {
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.candy-code-block-lang-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.candy-code-block-collapsed-hint {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.candy-code-block-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.candy-code-block-btn:hover {
+  background: rgba(148, 163, 184, 0.2);
+  color: #0f172a;
+}
+
+html.dark .candy-code-block-btn {
+  color: #cbd5e1;
+}
+
+html.dark .candy-code-block-btn:hover {
+  background: rgba(148, 163, 184, 0.2);
+  color: #f8fafc;
+}
+
+.candy-code-block-collapse-btn {
+  padding: 0.25rem;
+}
+
+.candy-code-block-collapse-icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+}
+
+.candy-code-block.is-collapsed .candy-code-block-collapse-icon {
+  transform: rotate(-90deg);
+}
+
+.candy-code-block-btn.is-copied {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+html.dark .candy-code-block-btn.is-copied {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.candy-code-block-btn.is-active {
+  color: #e11d48;
+  background: rgba(244, 63, 94, 0.12);
+}
+
+html.dark .candy-code-block-btn.is-active {
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.2);
+}

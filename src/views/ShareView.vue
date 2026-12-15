@@ -19,6 +19,7 @@ import LocaleToggle from '@/components/common/LocaleToggle.vue'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useLocaleStore } from '@/stores/locale'
+import { useCodeBlockToolbar } from '@/composables/useCodeBlockToolbar'
 import type { PublicSharedNote } from '@/types'
 import { formatDateTime } from '@/utils/date'
 import { renderMarkdownSafe, sanitizeHtml } from '@/utils/markdown'
@@ -59,6 +60,11 @@ const renderedContent = computed(() => {
     return renderMarkdownSafe(sharedNote.value.content)
   }
   return sanitizeHtml(sharedNote.value.content)
+})
+
+const sharedContentRef = ref<HTMLDivElement | null>(null)
+useCodeBlockToolbar(sharedContentRef, [renderedContent], {
+  resetKey: () => shareCode.value
 })
 
 async function fetchPublicNote(pwd?: string) {
@@ -352,6 +358,7 @@ onMounted(() => {
 
           <!-- 笔记正文安全渲染区域 -->
           <div
+            ref="sharedContentRef"
             class="candy-markdown-body candy-tiptap-content mt-6 min-h-[160px] text-slate-800 leading-relaxed dark:text-slate-200"
             data-testid="shared-note-content"
             v-html="renderedContent"

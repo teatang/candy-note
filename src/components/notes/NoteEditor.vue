@@ -19,6 +19,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { notesApi } from '@/api/notes'
 import { resolveApiErrorMessage } from '@/api/client'
+import { useCodeBlockToolbar } from '@/composables/useCodeBlockToolbar'
 import { useLayoutStore } from '@/stores/layout'
 import { NoteConflictError, useNoteStore } from '@/stores/note'
 import type { MarkdownViewMode, Note, NoteFormat } from '@/types'
@@ -240,6 +241,9 @@ const renderedMarkdownHtml = computed(() => {
 
 // Markdown 纯预览模式下的目录状态与滚动定位
 const previewContainerRef = ref<HTMLDivElement | null>(null)
+useCodeBlockToolbar(previewContainerRef, [renderedMarkdownHtml, () => viewMode.value], {
+  resetKey: () => noteStore.activeNoteId
+})
 const isTocCollapsed = ref(false)
 const activeHeadingId = ref('')
 let isProgrammaticScroll = false

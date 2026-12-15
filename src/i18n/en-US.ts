@@ -178,6 +178,18 @@ export default {
       table: 'Table',
       link: 'Link',
       image: 'Upload Image'
+    },
+    codeBlock: {
+      plainText: 'Plain Text',
+      collapse: 'Collapse',
+      expand: 'Expand',
+      copy: 'Copy',
+      copied: 'Copied',
+      copyFailed: 'Copy failed',
+      fullscreen: 'Fullscreen',
+      exitFullscreen: 'Exit Fullscreen',
+      languageLabel: 'Language',
+      collapsedLines: 'Collapsed ({count} lines)'
     }
   },
   versions: {
